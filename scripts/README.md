@@ -3,8 +3,8 @@
 
 # Operator scripts
 
-Status: the experiment harness does not yet accept campaign files, so `campaign.sh` refuses every
-hypothesis. The H1 and H2 campaigns run through `benchmark/campaigns/h1h2.py` instead.
+`campaign.sh` refuses all hypotheses. The experiment harness does not accept campaign
+files. Run H1 and H2 with `benchmark/campaigns/h1h2.py`.
 
 These are the Bash entry points for operations a person runs by hand. Each script changes to the
 repository root first and runs under `set -euo pipefail`. `campaign.sh` and `release.sh` exit 2 on a

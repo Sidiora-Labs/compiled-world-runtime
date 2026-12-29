@@ -35,8 +35,8 @@ python3 benchmark/harness/run.py --help
 `$CARGO_TARGET_DIR` (default `target/`) under `release/` or `debug/`. The gateway model reads
 `MESSAGES_URL`, `MODEL` and `CLUSTER_<n>_GATEWAY_API_KEY` from the environment of the process.
 
-Every entry point (`run.py`, `benchmark/campaigns/h1h2.py` and the task 5.3 driver) runs the same
-pre-flight, `run.preflight`. It refuses a cell when:
+The single-cell runner `run.py`, the campaign script `benchmark/campaigns/h1h2.py`
+and the qualification driver all use `run.preflight`. It refuses a cell when
 
 - `metrics.py` or `arms.kvx` differs from its registered digest (exit 3);
 - the pre-registration has unset inputs, the seed is not registered or the configured model is not

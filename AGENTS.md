@@ -96,47 +96,16 @@ ledgers, evidence, cassettes, results, vendored code) are exempt.
   `benchmark/analyse.py`. Fewer seeds than pre-registered is a recorded
   deviation, never a PASS.
 
-## Commits
+## Verification
 
-Every completed unit of work ends with a commit and a push by the agent that
-did the work. Enable the hooks once: `git config core.hooksPath .githooks`.
+Run the driver for the applicable clauses in `spec/cwr/spec.kvx`, then `make check`.
+Regenerate `implementation-plan.md` and `traceability.md` with
+`python3 spec/cwr/tools/validate_spec.py --render`. Never edit them by hand.
 
-- Stage explicit paths (`git add <paths>`), never `git add -A`. Commit only
-  the files of the unit you finished.
-- Message format, enforced by `tools/commit_msg.py` as the commit-msg hook:
-
-  ```
-  [spec:cwr/2.4] Recover a killed turn and replay the ledger
-
-  Recovery keeps every primitive the ledger committed and discards the one
-  in flight; replay rebuilds state from the ledger and cassettes.
-
-  Task: 2.4
-  Cases: CWR-010
-  Verify: python3 tests/cwr/cases/2_4.py (exit 0)
-  Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-  ```
-
-  Scopes: `spec:cwr/W.N` for a specification task (Task, Cases and Verify
-  trailers required), `spec:cwr` for the pack, `docs`, `tooling`,
-  `review:<area>`, `suite`, `campaign`, `release`, `chore`. Subject is
-  imperative, capitalised, 72 characters at most, no final period. The body
-  says what changed and why. An AI agent always adds its Co-Authored-By line.
-- Push immediately: `git pull --rebase --autostash origin main && git push
-  origin main`. When the remote has not moved, `git push origin main` alone
-  is enough. On an index lock or a rejected push, wait and retry; never
-  force-push.
-- The pre-commit hook refuses credential files, credential-looking hunks and
-  files without the source header.
-
-## The loop
-
-1. Read the task in `spec/cwr/spec.kvx` and the clauses it owns.
-2. Implement only that task; touch only its `touches` plus minimal
-   integration edits.
-3. Run its driver until it exits 0, then `make check`.
-4. Never hand-edit `implementation-plan.md` or `traceability.md`; run
-   `python3 spec/cwr/tools/validate_spec.py --render`.
+Stage only explicit paths. Never force-push. The pre-commit hook refuses
+credential files, potential credentials in staged changes and files without
+the source header. Enable the hooks with `git config core.hooksPath .githooks`.
+`tools/commit_msg.py` checks the commit format.
 
 ## Layout
 

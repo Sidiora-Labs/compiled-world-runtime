@@ -57,13 +57,12 @@ describe what the tree contains.
   [release procedure](RELEASE.md), the [security policy](SECURITY.md) and the
   [contribution](CONTRIBUTING.md) and [governance](GOVERNANCE.md) documents.
 
-### Changed
+### Reproducibility
 
-- Revisions and campaign result digests in [benchmark/release.kvx](benchmark/release.kvx) cover
-  the published files only. In a repository checkout these are the files the bundler selects; in an
-  unpacked bundle, every file. Ignored output such as wheel build directories and run logs no
-  longer changes a pin, and a checkout and its bundle compute the same digests.
-- The SDK RPC client `sdk/python/cwr/_rpc.py` is back at the revision every registered campaign
-  ran with. Each Build carries a byte copy of this file, so a later edit had changed every
-  refworld Build hash, and the released tree no longer reproduced the Builds the H1 to H4
-  campaigns measured. A broken frame exchange still fails the call through the response id check.
+- Revisions and campaign result digests in [benchmark/release.kvx](benchmark/release.kvx)
+  cover published files. In a checkout, the bundler selects those files. In an unpacked
+  bundle, every file counts. The digests match across both forms. Ignored build output
+  and run logs do not affect the pins.
+- The SDK RPC client is the revision every registered campaign ran with. Each Build
+  includes a byte-for-byte copy of `sdk/python/cwr/_rpc.py`. Its bytes contribute to
+  the refworld Build hashes measured by H1 to H4. A response ID mismatch fails the call.

@@ -41,10 +41,12 @@ never trusts the driver's own verdict. The contract is
 
 ## Run
 
+Set `DRIVER_ID` to the identifier of the driver you want to run.
+
 ```sh
 python3 tests/cwr/qualify.py --check-registry            # validate the registry against the specification
 python3 tests/cwr/qualify.py --case CWR-007              # run every driver of one case
-python3 tests/cwr/qualify.py --task 2.2                  # run one driver as a component attempt
+python3 tests/cwr/qualify.py --task "$DRIVER_ID"         # run one driver as a component attempt
 python3 tests/cwr/check_evidence.py --status CWR-019     # derive one case's status from the index
 python3 tests/cwr/closure.py                             # read-only release closure report
 python3 tests/cwr/qualify.py --register-build CWR-007 sha256:<64hex>   # register a Build a PASS may use

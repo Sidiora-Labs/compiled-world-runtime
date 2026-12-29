@@ -32,7 +32,7 @@ ledgers, evidence, cassettes, results, vendored code) are exempt.
 - Rust: `cargo fmt --all` with the repository `rustfmt.toml`; `cargo clippy
   --workspace --all-targets -- -D warnings` must be clean.
 - Python: `ruff format` and `ruff check` with the repository `ruff.toml`
-  (line length 100, Python 3.12, stdlib only unless a task explicitly allows a
+  (line length 100, Python 3.12, stdlib only unless the contract allows a
   dependency).
 - KVX: one `key = <JSON literal>` per line, `[section]` headers with one
   blank line between sections, `#` comments only above the line they describe.
@@ -51,11 +51,10 @@ ledgers, evidence, cassettes, results, vendored code) are exempt.
 - Failure codes are the closed eleven-code envelope from the contract crate.
   Nothing else is constructible.
 - No dead code, no commented-out code, no `TODO`, `FIXME` or `XXX`. If
-  something is deferred, it is a deviation recorded in the task result and
-  in `spec/cwr/qualification.kvx`, not a comment.
+  something is deferred, record it in `spec/cwr/qualification.kvx`.
 - Determinism is a feature: anything the spec calls deterministic is
   byte-identical across runs and machines, and a test proves it.
-- Every module has tests next to it; every task has a driver under
+- Each module has tests beside it. Each implementation has a driver under
   `tests/cwr/cases/` that exercises the real implementation, prints one line
   per acceptance clause and exits non-zero on any failure.
 - Python scripts are `python3 -I` safe: no reliance on the current directory

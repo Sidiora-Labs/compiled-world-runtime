@@ -24,24 +24,15 @@ that one failure.
 
 ## Make a change
 
-1. Find the task in `spec/cwr/spec.kvx` that owns the behaviour. Each `[task.W.N]` section lists
-   the clauses it implements (`reqs`), the paths it may change (`touches`) and its driver
-   (`verify_cmd`). Read those clauses and the contract chapter in `spec/cwr/` that refines them.
-2. Change only the task's paths, plus the smallest integration edit a consumer needs.
-3. Run the task's driver, `python3 tests/cwr/cases/W_N.py`, until it exits 0. Then run
-   `make check`.
-4. If you changed the specification, regenerate its derived views. Never edit
-   `spec/cwr/implementation-plan.md` or `spec/cwr/traceability.md` by hand.
+1. Read the applicable clauses in [the specification](spec/cwr/spec.kvx) and the
+   corresponding contract chapter. Keep the change within that scope.
+2. Write a test for the expected behaviour. For a fix, show it failing before the change.
+3. Run the relevant [qualification driver](tests/cwr/README.md) and `make check`.
+4. After a specification change, regenerate the derived views with
+   `python3 spec/cwr/tools/validate_spec.py --render`.
+5. Describe the user-visible change under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 
-   ```sh
-   python3 spec/cwr/tools/validate_spec.py --render
-   ```
-
-5. Add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) naming the task and the
-   paths the change created.
-
-Work that is deferred is recorded as a deviation in `spec/cwr/qualification.kvx`. It is never a
-code comment.
+Record deferred checks in [the qualification log](spec/cwr/qualification.kvx).
 
 ## Make targets
 
@@ -92,7 +83,7 @@ python3 tools/header.py --apply <file>
 | Language | Rule |
 |---|---|
 | Rust | `cargo fmt` with the repository `rustfmt.toml`; `cargo clippy` clean with warnings as errors |
-| Python | Python 3.12, standard library only unless the task allows a dependency; `ruff format` and `ruff check` with the repository `ruff.toml` |
+| Python | Python 3.12, standard library only unless the contract allows a dependency; `ruff format` and `ruff check` with the repository `ruff.toml` |
 | KVX | One `key = <JSON literal>` per line, `[section]` headers, comments on their own line above the key |
 | Markdown | ATX headings, no trailing whitespace, one final newline, relative links that resolve |
 
@@ -109,7 +100,7 @@ python3 tools/header.py --apply <file>
 
 ## Drivers
 
-Each task has a driver at `tests/cwr/cases/W_N.py`; task 2.3 is `2_3.py`. A driver:
+Each driver under `tests/cwr/cases/` follows the rules below.
 
 - exercises the real implementation: built binaries, real Builds and real Instances, never a mock
   of the component under test;
@@ -130,8 +121,8 @@ or a case status by hand.
 
 A change is ready for review when every item below holds.
 
-- `make check` passes and the task driver exits 0 on a clean tree.
-- The change implements exactly the task's clauses. Anything else is a separate change.
+- `make check` passes and the applicable driver exits 0 on a clean tree.
+- The change implements the agreed clauses. Anything else is a separate change.
 - Every new file carries the source header.
 - The change follows the engineering standard above.
 - No credential, private endpoint or key appears in code, logs, evidence or results. Credentials
@@ -141,45 +132,23 @@ A change is ready for review when every item below holds.
 - Documentation states what the software does. A behaviour that is not yet qualified is named as
   such once, in the document's status line.
 
-## Commit and push
+## Commits
 
-Every completed unit of work ends with a commit and a push. Enable the repository hooks once:
+Enable the repository hooks with `git config core.hooksPath .githooks`. Stage only the paths
+that belong to your change. The pre-commit hook checks for credentials and source headers.
 
-```sh
-git config core.hooksPath .githooks
+Start the subject with a scope in square brackets and a capitalised imperative. Keep it
+within 72 characters and omit the final period. Leave a blank line before the body and
+wrap the body at 72 columns. A documentation change might use this message.
+
+```text
+[docs] Describe replay
+
+Show how to replay a recorded turn from the ledger and cassettes.
 ```
 
-The pre-commit hook refuses credential files, hunks that look like a credential value and files
-without the source header. The commit-msg hook enforces the message format:
-
-```
-[spec:cwr/2.4] Recover a killed turn and replay the ledger
-
-Recovery keeps every primitive the ledger committed and discards the one
-in flight; replay rebuilds state from the ledger and cassettes.
-
-Task: 2.4
-Cases: CWR-010
-Verify: python3 tests/cwr/cases/2_4.py (exit 0)
-```
-
-| Rule | Detail |
-|---|---|
-| Scope | `spec:cwr/W.N` for a specification task; `spec:cwr` for the pack; `docs`, `tooling`, `review:<area>`, `suite`, `campaign`, `release`, `chore` |
-| Subject | Imperative, capitalised, 72 characters at most, no final period |
-| Body | What changed and why, wrapped at 72 columns |
-| Trailers | `Task`, `Cases` and `Verify` are required for a `spec:cwr/W.N` scope; a change written by an automated assistant adds `Co-Authored-By` |
-
-Stage explicit paths with `git add <paths>` and commit only the files of the unit you finished.
-Then push:
-
-```sh
-git pull --rebase --autostash origin main && git push origin main
-```
-
-On an index lock or a rejected push, wait and retry. Never force-push.
-`python3 tools/commit_msg.py --example` prints a valid message and
-`python3 tools/commit_msg.py <file>` checks one.
+Check the message with `python3 tools/commit_msg.py <file>`. The checker also enforces
+scope-specific evidence requirements.
 
 ## Licensing of contributions
 

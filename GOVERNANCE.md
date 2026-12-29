@@ -13,11 +13,9 @@ first, recorded in the changelog and checked by the specification validator befo
 |---|---|---|
 | Owner | Sidiora Labs Inc. | Accepts or rejects changes to the specification, approves pre-registrations before any campaign runs, records owner acceptance at release closure and decides what is published |
 | Maintainers | Sidiora Development Team ([CONTRIBUTORS.md](CONTRIBUTORS.md)) | Carry out day-to-day development and review, and handle security reports as described in [SECURITY.md](SECURITY.md) |
-| Task owner | The role named by a task's `owner` key in the specification | Answers for the paths the task may change and for its driver |
 | Contributor | Anyone who follows [CONTRIBUTING.md](CONTRIBUTING.md) | Proposes changes |
 
-The task owner roles are `spec`, `contracts`, `compiler`, `kernel`, `surface`, `refworld`,
-`experiments`, `qualification` and `release`.
+Contributors are responsible for the paths they change and the checks that cover them.
 
 ## The specification comes first
 
@@ -26,7 +24,7 @@ chapters next to it in `spec/cwr/`. Behaviour that the specification does not st
 feature. A contradiction between code and specification is a defect in one of them, and the owner
 decides which.
 
-A change to a requirement, clause, task or case follows one path:
+Use the following steps for changes to the specification.
 
 1. Edit `spec/cwr/spec.kvx` and, where the contract changes, the chapter that refines it.
 2. Regenerate the derived views, then validate:
@@ -36,7 +34,7 @@ A change to a requirement, clause, task or case follows one path:
    python3 spec/cwr/tools/validate_spec.py
    ```
 
-   Each derived view records a digest of every requirement, clause, task and case, so an edit
+   Each derived view records a digest of the full set of requirements, mappings and cases, so an edit
    made without `--render` fails validation.
 3. Record the change in [CHANGELOG.md](CHANGELOG.md).
 
@@ -45,9 +43,8 @@ A deviation from a clause, such as fewer seeds than registered or a deferred che
 
 ## Status changes
 
-Task and case statuses are evidence, not opinion. While the specification's stage is `design`,
-every task stays `pending` and the validator refuses any other status. A task advances only with a
-driver that exits 0. A case leaves `UNRUN` only through an attempt record that the independent
+During design, the validator requires all implementation entries to remain `pending`.
+Advancing one requires a driver that exits 0. A case leaves `UNRUN` only through an attempt record that the independent
 checker has accepted into [tests/cwr/registry.kvx](tests/cwr/registry.kvx).
 
 The validator's PASS shows that the specification is internally consistent. It is not evidence
